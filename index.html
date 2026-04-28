@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Turnos</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="app-container">
+        <header class="glass-header">
+            <h1>Mis Turnos</h1>
+            <div class="controls">
+                <div class="select-wrapper">
+                    <select id="employee-select">
+                        <option value="">Selecciona tu nombre</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <section id="loading-state" class="glass-panel text-center">
+            <div class="spinner"></div>
+            <p>Cargando el calendario más reciente...</p>
+        </section>
+
+        <section id="error-state" class="glass-panel text-center hidden">
+            <p class="error-text">No se pudo cargar el calendario. Por favor, intenta de nuevo más tarde.</p>
+        </section>
+
+        <section id="calendar-view" class="hidden">
+            <div class="calendar-controls glass-panel">
+                <button id="prev-month" class="btn-icon">&lt;</button>
+                <h2 id="current-month-display">Enero 2026</h2>
+                <button id="next-month" class="btn-icon">&gt;</button>
+            </div>
+
+            <div class="calendar-grid-wrapper glass-panel">
+                <div class="weekdays">
+                    <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+                </div>
+                <div id="calendar-days" class="days-grid">
+                    <!-- Days will be injected here by JS -->
+                </div>
+            </div>
+            
+            <div class="legend glass-panel">
+                <h3>Leyenda</h3>
+                <div class="legend-items">
+                    <div class="legend-item"><span class="color-dot shift-m"></span>M: Mañana (7-15h)</div>
+                    <div class="legend-item"><span class="color-dot shift-t"></span>T: Tarde (15-00h)</div>
+                    <div class="legend-item"><span class="color-dot shift-mr"></span>MR: Apoyo-Mañana (7-12h / Dom: 10-15h)</div>
+                    <div class="legend-item"><span class="color-dot shift-tr"></span>TR: Apoyo-Tarde (18-23h)</div>
+                    <div class="legend-item"><span class="color-dot shift-v"></span>V: Vacaciones</div>
+                    <div class="legend-item"><span class="color-dot shift-f"></span>F: Fiesta / Libre</div>
+                    <div class="legend-item"><span class="color-dot shift-custom"></span>Otro: Horario Especial</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal for showing other coworkers -->
+        <div id="day-modal" class="modal-backdrop hidden">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h3 id="modal-date">Día</h3>
+                    <button id="close-modal" class="btn-icon">×</button>
+                </div>
+                <div class="modal-body">
+                    <h4>Compañeros trabajando hoy:</h4>
+                    <ul id="coworkers-list" class="coworkers-list">
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
