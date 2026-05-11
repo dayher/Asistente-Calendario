@@ -136,6 +136,16 @@ function syncCalendar() {
       validDatesFound[dateStr] = true;
 
       let eventTitle = "Turno: " + shift;
+      if (shift === 'T') {
+        eventTitle = "Tarde Hotel";
+      } else if (shift === 'M') {
+        eventTitle = "Mañana Hotel";
+      } else if (shift === 'MR') {
+        eventTitle = "Media M Hotel";
+      } else if (shift === 'TR') {
+        eventTitle = "Media T Hotel";
+      }
+
       let startHour = 0, startMin = 0, endHour = 0, endMin = 0;
       let isAllDay = false;
       let endDaysOffset = 0;
