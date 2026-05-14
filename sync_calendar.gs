@@ -16,7 +16,8 @@ const MONTH_NAMES = [
 function onOpen() {
   var ui = SpreadsheetApp.getUi();
   ui.createMenu('Sincronizar Turnos')
-      .addItem('Actualizar Calendarios (Todos)', 'syncCalendar')
+      .addItem('Actualizar desde Excel y Sincronizar', 'updateFromExcel')
+      .addItem('Solo Sincronizar Calendarios', 'syncCalendar')
       .addToUi();
 }
 
@@ -218,4 +219,71 @@ function syncCalendar() {
  */
 function onEdit(e) {
   syncCalendar();
+}
+
+/**
+ * Función que copia el .xlsx original, lo convierte temporalmente a Google Sheets,
+ * extrae los datos, actualiza la hoja actual y elimina la copia temporal.
+ * IMPORTANTE: Requiere habilitar el servicio avanzado "Drive API" en Apps Script.
+ */
+function updateFromExcel() {
+  // === REEMPLAZA ESTO CON EL ID DE TU ARCHIVO EXCEL ORIGINAL ===
+  const excelFileId = '1xqwDMh5_AoAEnKnDPAVm5JS8gLerbqht'; 
+  
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().toast('Descargando datos del Excel original...', 'Actualizando');
+    
+    // Obtenemos el archivo original de Excel
+    const excelFile = DriveApp.getFileById(excelFileId);
+    
+    // Configuramos la conversión a Google Sheets
+    const resource = {
+      title: excelFile.getName() + " (Temp_Conversion)",
+      mimeType: MimeType.GOOGLE_SHEETS
+    };
+    
+    // Hacemos la copia y conversión usando Drive API (Servicio Avanzado)
+    const tempFile = Drive.Files.copy(resource, excelFileId);
+    
+    // Abrimos el archivo temporal convertido
+    const tempSpreadsheet = SpreadsheetApp.openById(tempFile.id);
+    const tempSheet = tempSpreadsheet.getSheets()[0]; // Suponiendo que los datos están en la 1ra pestaña
+    
+    const currentSpreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    const currentSheet = currentSpreadsheet.getActiveSheet();
+    
+    // Copiamos la pestaña temporal al spreadsheet actual para poder transferir el formato
+    const bridgeSheet = tempSheet.copyTo(currentSpreadsheet);
+    
+    // Limpiamos todo el contenido Y FORMATO de la hoja actual
+    currentSheet.clear(); 
+    
+    // Copiamos datos y formato exacto desde la pestaña puente a la nuestra
+    const sourceRange = bridgeSheet.getDataRange();
+    if (sourceRange.getNumRows() > 0 && sourceRange.getNumColumns() > 0) {
+      sourceRange.copyTo(currentSheet.getRange(1, 1));
+      
+      // Ajustamos el ancho de las columnas y filas inmovilizadas para que quede idéntico
+      for (let i = 1; i <= sourceRange.getNumColumns(); i++) {
+        currentSheet.setColumnWidth(i, bridgeSheet.getColumnWidth(i));
+      }
+      currentSheet.setFrozenRows(bridgeSheet.getFrozenRows());
+      currentSheet.setFrozenColumns(bridgeSheet.getFrozenColumns());
+    }
+    
+    // Borramos la pestaña puente (ya no se necesita)
+    currentSpreadsheet.deleteSheet(bridgeSheet);
+    
+    // Borramos el archivo temporal
+    DriveApp.getFileById(tempFile.id).setTrashed(true);
+    
+    SpreadsheetApp.getActiveSpreadsheet().toast('Datos actualizados. Sincronizando calendarios...', 'Éxito');
+    
+    // Ejecutar sincronización automáticamente después de actualizar
+    syncCalendar();
+    
+  } catch (error) {
+    Logger.log("Error al actualizar desde Excel: " + error.toString());
+    SpreadsheetApp.getActiveSpreadsheet().toast('Hubo un error al actualizar desde el Excel original. Verifica el ID y los permisos.', 'Error');
+  }
 }
